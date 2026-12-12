@@ -175,9 +175,12 @@
     const I50 = inertia(0.5);
     const I40 = inertia(0.4);
     const I30 = inertia(0.3);
-    const lower = 2 * kFixed(I50, 4) + kPinFixed(I40, 4);
-    const upper = 2 * kFixed(I30, 3.6);
-    return { fc, E: E / 1e6, I50, I40, I30, lower: lower / 1000, upper: upper / 1000 };
+    const lowerOuterEach = kFixed(I50, 4);
+    const lowerMiddle = kPinFixed(I40, 4);
+    const upperEach = kFixed(I30, 3.6);
+    const lower = 2 * lowerOuterEach + lowerMiddle;
+    const upper = 2 * upperEach;
+    return { fc, E: E / 1e6, I50, I40, I30, lowerOuterEach: lowerOuterEach / 1000, lowerMiddle: lowerMiddle / 1000, upperEach: upperEach / 1000, lower: lower / 1000, upper: upper / 1000 };
   }
   function applyExample(run = false) {
     const props = sampleProperties();
@@ -186,7 +189,7 @@
       { mass: 10, stiffness: props.upper, height: 3.6 }
     ];
     renderFloors();
-    $('#mdofExampleStiffness').innerHTML = `E = ${fmt(props.E, 1)} MPa; I₅₀ = ${fmt(props.I50 * 1e4, 3)} cm⁴; I₄₀ = ${fmt(props.I40 * 1e4, 3)} cm⁴; I₃₀ = ${fmt(props.I30 * 1e4, 3)} cm⁴. Maka k₁ = ${fmt(props.lower, 1)} kN/m dan k₂ = ${fmt(props.upper, 1)} kN/m.`;
+    $('#mdofExampleStiffness').innerHTML = `E = ${fmt(props.E, 1)} MPa; I₅₀ = ${fmt(props.I50 * 1e4, 3)} cm⁴; I₄₀ = ${fmt(props.I40 * 1e4, 3)} cm⁴; I₃₀ = ${fmt(props.I30 * 1e4, 3)} cm⁴. k₁ = 2(${fmt(props.lowerOuterEach, 1)}) + ${fmt(props.lowerMiddle, 1)} = ${fmt(props.lower, 1)} kN/m; k₂ = 2(${fmt(props.upperEach, 1)}) = ${fmt(props.upper, 1)} kN/m.`;
     setStatus($('#mdofStatus'), 'Data contoh 2-DOF dari gambar telah dimuat.');
     if (run) analyzeMdof(false);
   }
@@ -270,76 +273,25 @@
     participation.reduce((sum, value, index) => { cumulative[index] = sum + value; return sum + value; }, 0);
     const modeRows = modes.map((mode, index) => [`Mode ${index + 1}`, fmt(mode.omega, 4), fmt(mode.frequency, 4), fmt(mode.period, 4), fmt(mode.participation, 4), `${fmt(participation[index] * 100, 2)}%`, `${fmt(cumulative[index] * 100, 2)}%`]);
     const shapeRows = model.map((_, floorIndex) => [`Lantai ${floorIndex + 1}`, ...modes.map(mode => fmt(mode.phi[floorIndex], 4))]);
-    const matrixRows = K.map((row, i) => [`L${i + 1}`, ...row.map(value => fmt(value / 1e6, 3))]);
-    $('#mdofResults').innerHTML = `<h3>Hasil analisis modal</h3><div class="mdof-summary"><div><span>Jumlah DOF</span><strong>${model.length}</strong></div><div><span>Massa total</span><strong>${fmt(totalMass / 1000, 2)} ton</strong></div><div><span>Partisipasi massa terkumpul</span><strong>${fmt(cumulative[cumulative.length - 1] * 100, 2)}%</strong></div><div><span>Model</span><strong>Shear building</strong></div></div><h4>Frekuensi dan partisipasi modal</h4>${makeTable(['Mode', 'ω (rad/s)', 'f (Hz)', 'T (s)', 'Γ', 'Massa efektif', 'Kumulatif'], modeRows)}<h4>Mode shape (normalisasi max |φ| = 1)</h4>${makeTable(['Lantai', ...modes.map((_, i) => `Mode ${i + 1}`)], shapeRows)}<div class="mdof-mode-grid">${modes.slice(0, 6).map((mode, i) => modeSvg(mode.phi, model, mode.period, i)).join('')}</div><details class="matrix-details"><summary>Matriks kekakuan global K (MN/m)</summary>${makeTable(['DOF', ...K.map((_, i) => `L${i + 1}`)], matrixRows)}</details><p class="dynamic-hint">Mode shape dinormalisasi terhadap perpindahan lantai terbesar. Tanda seluruh vektor mode dapat dibalik tanpa mengubah makna fisiknya.</p><div id="mdofSpectrumOutput"></div>`;
+    const matrixRows = K.map((row, i) => [`L${i + 1}`, ...row.map(value => fmt(value / 1000, 2))]);
+    const massRows = masses.map((mass, i) => [`L${i + 1}`, ...masses.map((_, j) => i === j ? fmt(mass / 1000, 3) : '0')]);
+    const eigenRows = modes.map((mode, i) => [`Mode ${i + 1}`, fmt(mode.omega ** 2, 4), fmt(mode.omega, 4), fmt(mode.frequency, 4), fmt(mode.period, 4)]);
+    const storyStiffnessText = model.map((floor, i) => `k${i + 1} = ${fmt(floor.stiffness, 2)} kN/m`).join('; ');
+    const props = sampleProperties();
+    const steps = `<details class="matrix-details solution-steps" open><summary>Langkah pengerjaan</summary><ol><li><strong>Tetapkan derajat kebebasan.</strong> Tiap lantai dianggap diafragma kaku dengan satu perpindahan horizontal, sehingga jumlah DOF sama dengan jumlah lantai. Contoh gambar memiliki 2 DOF: u₁ dan u₂.</li><li><strong>Susun matriks massa.</strong> Massa lantai diletakkan pada diagonal M. Contoh: m₁ = 30 ton dan m₂ = 10 ton, sehingga M = diag(30, 10) ton.</li><li><strong>Hitung kekakuan tiap tingkat.</strong> Nilai yang dipakai: ${storyStiffnessText}. Untuk contoh portal, E = 4700√30 = ${fmt(props.E, 1)} MPa; I = bh³/12. Dengan asumsi kolom pada catatan gambar: k₁ = 2(12EI₅₀/4³) + 3EI₄₀/4³; k₂ = 2(12EI₃₀/3,6³). Kekakuan kolom pada satu tingkat dijumlahkan.</li><li><strong>Rakit matriks kekakuan global.</strong> Untuk 2 DOF, K = [[k₁ + k₂, −k₂], [−k₂, k₂]]. Matriks hasil numeriknya ditampilkan di bawah.</li><li><strong>Selesaikan masalah nilai eigen.</strong> Cari solusi nontrivial dari det(K − ω²M) = 0. Secara numerik, perhitungan memakai matriks simetris M<sup>−1/2</sup> K M<sup>−1/2</sup>.</li><li><strong>Hitung besaran dinamik.</strong> Setiap nilai eigen λ memberi ω = √λ, f = ω/(2π), dan T = 2π/ω.</li><li><strong>Tafsirkan vektor eigen.</strong> Vektor mode dinormalisasi sehingga perpindahan maksimum |φ| = 1; rasio antar lantai menunjukkan bentuk getar relatif.</li></ol><h4>Matriks massa M (ton)</h4>${makeTable(['DOF', ...masses.map((_, i) => `L${i + 1}`)], massRows)}<h4>Matriks kekakuan K (kN/m)</h4>${makeTable(['DOF', ...K.map((_, i) => `L${i + 1}`)], matrixRows)}<h4>Nilai eigen dan hasil frekuensi</h4>${makeTable(['Mode', 'λ = ω² (s⁻²)', 'ω (rad/s)', 'f (Hz)', 'T (s)'], eigenRows)}<p class="dynamic-hint">Dengan M dalam ton dan K dalam kN/m, rasio numeriknya tetap menghasilkan s⁻² karena faktor 1000 pada ton dan kN saling menghapus.</p></details>`;
+    $('#mdofResults').innerHTML = `<h3>Hasil analisis modal</h3><div class="mdof-summary"><div><span>Jumlah DOF</span><strong>${model.length}</strong></div><div><span>Massa total</span><strong>${fmt(totalMass / 1000, 2)} ton</strong></div><div><span>Partisipasi massa terkumpul</span><strong>${fmt(cumulative[cumulative.length - 1] * 100, 2)}%</strong></div><div><span>Model</span><strong>Shear building</strong></div></div><h4>Frekuensi dan partisipasi modal</h4>${makeTable(['Mode', 'ω (rad/s)', 'f (Hz)', 'T (s)', 'Γ', 'Massa efektif', 'Kumulatif'], modeRows)}<h4>Mode shape (normalisasi max |φ| = 1)</h4>${makeTable(['Lantai', ...modes.map((_, i) => `Mode ${i + 1}`)], shapeRows)}<div class="mdof-mode-grid">${modes.slice(0, 6).map((mode, i) => modeSvg(mode.phi, model, mode.period, i)).join('')}</div>${steps}<p class="dynamic-hint">Mode shape dinormalisasi terhadap perpindahan lantai terbesar. Tanda seluruh vektor mode dapat dibalik tanpa mengubah makna fisiknya.</p>`;
   }
 
-  function spectrumAcceleration(period, sds, sd1, tl) {
-    const ts = sd1 / sds;
-    const t0 = 0.2 * ts;
-    if (period <= t0) return sds * (0.4 + 0.6 * period / t0);
-    if (period <= ts) return sds;
-    if (period <= tl) return sd1 / period;
-    return sd1 * tl / (period * period);
-  }
-  function cqcCorrelation(omegaA, omegaB, zeta) {
-    if (Math.abs(omegaA - omegaB) < 1e-10) return 1;
-    const ratio = Math.min(omegaA, omegaB) / Math.max(omegaA, omegaB);
-    if (zeta === 0) return ratio > 0.999999 ? 1 : 0;
-    const z2 = zeta * zeta;
-    const numerator = 8 * z2 * (1 + ratio) * Math.pow(ratio, 1.5);
-    const denominator = Math.pow(1 - ratio * ratio, 2) + 4 * z2 * ratio * Math.pow(1 + ratio, 2);
-    return numerator / denominator;
-  }
-  function combineModal(values, modes, zeta, method) {
-    if (method === 'srss') return Math.sqrt(values.reduce((sum, value) => sum + value * value, 0));
-    let total = 0;
-    values.forEach((a, i) => values.forEach((b, j) => { total += a * b * cqcCorrelation(modes[i].omega, modes[j].omega, zeta); }));
-    return Math.sqrt(Math.max(0, total));
-  }
-  function runSpectrum(model, system) {
-    const sds = Number($('#mdofSds').value);
-    const sd1 = Number($('#mdofSd1').value);
-    const tl = Number($('#mdofTL').value);
-    const zeta = Number($('#mdofDamping').value) / 100;
-    const method = $('#mdofCombination').value;
-    if (![sds, sd1, tl, zeta].every(Number.isFinite) || sds <= 0 || sd1 <= 0 || tl <= 0 || zeta < 0 || zeta > 0.3) throw new Error('SDS, SD1, dan TL harus positif; redaman harus 0–30%.');
-    const { masses, modes, stiffness } = system;
-    const modal = modes.map(mode => {
-      const saG = spectrumAcceleration(mode.period, sds, sd1, tl);
-      const sa = saG * g;
-      const sd = sa / (mode.omega * mode.omega);
-      const floorDisplacements = mode.phi.map(value => value * mode.participation * sd);
-      const lateralForces = mode.phi.map((value, i) => masses[i] * value * mode.participation * sa);
-      return { saG, sa, sd, floorDisplacements, lateralForces };
-    });
-    const floorDisplacements = masses.map((_, i) => combineModal(modal.map(item => item.floorDisplacements[i]), modes, zeta, method));
-    const drifts = stiffness.map((_, i) => {
-      const modalDrifts = modal.map(item => item.floorDisplacements[i] - (i > 0 ? item.floorDisplacements[i - 1] : 0));
-      return combineModal(modalDrifts, modes, zeta, method);
-    });
-    const driftRatios = drifts.map((drift, i) => drift / model[i].height);
-    const storyShears = stiffness.map((_, story) => {
-      const modalStoryShears = modal.map(item => item.lateralForces.slice(story).reduce((sum, value) => sum + value, 0));
-      return combineModal(modalStoryShears, modes, zeta, method);
-    });
-    const displacementRows = model.map((_, i) => [`Lantai ${i + 1}`, `${fmt(floorDisplacements[i] * 1000, 3)} mm`, `${fmt(drifts[i] * 1000, 3)} mm`, `${fmt(driftRatios[i] * 100, 4)}%`, `${fmt(storyShears[i] / 1000, 2)} kN`]);
-    const modalRows = modes.map((mode, i) => [`Mode ${i + 1}`, `${fmt(mode.period, 4)} s`, `${fmt(modal[i].saG, 4)} g`, `${fmt(modal[i].sd * 1000, 3)} mm`, `${fmt(modal[i].lateralForces.reduce((sum, value) => sum + value, 0) / 1000, 2)} kN`]);
-    return `<section class="spectrum-result"><h4>Respons spektrum (${method.toUpperCase()})</h4><p class="dynamic-hint">Spektrum elastis 5%: SDS = ${fmt(sds, 3)} g; SD1 = ${fmt(sd1, 3)} g; Tₗ = ${fmt(tl, 2)} s. CQC memakai redaman modal ζ = ${fmt(zeta * 100, 1)}%.</p><h4>Respons tiap mode</h4>${makeTable(['Mode', 'T', 'Sa', 'Sd modal', 'Geser dasar modal'], modalRows)}<h4>Respons gabungan per lantai</h4>${makeTable(['Lantai', 'Perpindahan', 'Drift tingkat', 'Drift / tinggi', 'Geser tingkat'], displacementRows)}</section>`;
-  }
-
-  function analyzeMdof(includeSpectrum = false) {
+  function analyzeMdof() {
     const status = $('#mdofStatus');
     try {
       floors = readFloors();
       const system = makeMatrices(floors);
       renderModalResults(floors, system);
-      if (includeSpectrum) $('#mdofSpectrumOutput').innerHTML = runSpectrum(floors, system);
-      setStatus(status, `Analisis ${floors.length} DOF selesai. Mass participation dan mode shape ditampilkan di bawah.`);
+      setStatus(status, `Matriks M dan K berhasil disusun. Analisis nilai eigen ${floors.length} DOF selesai.`);
     } catch (error) { setStatus(status, error.message || 'Analisis MDOF tidak dapat dilakukan.', true); }
   }
   $('#mdofAnalyze').addEventListener('click', () => analyzeMdof(false));
-  $('#mdofSpectrum').addEventListener('click', () => analyzeMdof(true));
 
   renderFloors();
   analyzeSdof();

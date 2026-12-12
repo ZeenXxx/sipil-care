@@ -45,7 +45,6 @@
 .dynamic-table tr:last-child td { border-bottom: 0; }
 .dynamic-table .control { min-width: 102px; }
 .dynamic-table .floor-remove { min-height: 34px; padding: 0 9px; }
-.spectrum-input-grid { margin-top: 18px; }
 .sample-card { display: grid; gap: 12px; }
 .sample-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
 .sample-heading .eyebrow { color: var(--primary); font-weight: 900; }
@@ -77,8 +76,10 @@
 .mode-shape { fill: none; stroke: #14815f; stroke-width: 4; stroke-linejoin: round; }
 .mode-dot { fill: #d9bd29; stroke: #0f4d3a; stroke-width: 2; }
 .mode-label { fill: var(--muted); font-size: 11px; }
-.spectrum-result { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-.spectrum-result h4 { margin: 0 0 8px; color: var(--primary); }
+.solution-steps { margin-top: 18px; }
+.solution-steps ol { display: grid; gap: 11px; margin: 14px 0 20px; padding-left: 24px; color: var(--ink); line-height: 1.65; }
+.solution-steps li { padding-left: 3px; }
+.solution-steps h4 { margin: 18px 0 8px; color: var(--primary); }
 .dynamic-reference { margin: 14px 2px 0; }
 html.dark .dynamic-hero { background: linear-gradient(135deg, #1b2025, #252b31); color: var(--ink); }
 html.dark .dynamic-hero .eyebrow, html.dark .dynamic-hero h1, html.dark .dynamic-hero .lead { color: var(--ink); }
