@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <script>!function(){var t=localStorage.getItem("sipilcare_theme");(t==="dark"||(t===null&&window.matchMedia("(prefers-color-scheme: dark)").matches))&&document.documentElement.classList.add("dark")}();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="../assets/icons/pwa-192.png" type="image/png" sizes="192x192">
+    <link rel="manifest" href="../manifest.webmanifest?v=2">
+    <link rel="stylesheet" href="../css/style.css?v=29">
+    <link rel="stylesheet" href="../css/navbar.css?v=37">
+    <link rel="stylesheet" href="../css/dynamic-analysis.css?v=1">
+    <link rel="stylesheet" href="../css/mobile-interface.css?v=2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <title>Analisis Dinamik SDOF &amp; MDOF - SIPIL CARE</title>
+    <script src="../js/student-config.js?v=18"></script>
+    <script src="../js/student-auth.js?v=41"></script>
+  </head>
+  <body>
+    <header class="navbar">
+      <a class="brand" href="../index.html"><img src="../assets/images/logo-hms.png" alt="Logo HMS"><span><strong>SIPIL CARE</strong><small>Center for Academic, Resource &amp; Education</small></span></a>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false"><span></span></button>
+      <nav class="nav-links"><a href="../index.html">Home</a><a href="../pages/resources.html">Resources</a><a href="../pages/praktikum-studio.html">Praktikum &amp; Studio</a><a href="../pages/videos.html">Videos</a><a href="../pages/tools.html">Tools</a><a href="../pages/about.html">About</a><a href="../pages/developer.html">Developer</a><a href="../pages/contact.html">Contact</a></nav>
+    </header>
+    <main>
+      <section class="dynamic-hero">
+        <div class="container dynamic-hero-grid">
+          <div><span class="eyebrow">Structural dynamics</span><h1>Analisis Dinamik SDOF &amp; MDOF</h1><p class="lead">Hitung respons getaran sistem satu derajat kebebasan dan frekuensi alami serta bentuk mode bangunan geser multi-lantai.</p></div>
+          <aside class="dynamic-scope"><strong>Cakupan model</strong><p>Elastis linier, massa terkumpul di lantai, diafragma lantai kaku, dan simpangan lateral satu arah. Analisis spektrum memakai parameter SDS, SD1, dan TL yang dimasukkan pengguna.</p></aside>
+        </div>
+      </section>
+      <section class="section">
+        <div class="container dynamic-container">
+          <div class="dynamic-tabs" role="tablist" aria-label="Pilih analisis dinamik">
+            <button type="button" class="dynamic-tab active" data-dynamic-tab="sdof" role="tab" aria-selected="true">SDOF · 1 DOF</button>
+            <button type="button" class="dynamic-tab" data-dynamic-tab="mdof" role="tab" aria-selected="false">MDOF · Multi-lantai</button>
+          </div>
+          <section class="dynamic-panel active" id="dynamic-sdof" role="tabpanel">
+            <div class="dynamic-heading"><div><span class="dynamic-code">1D</span><div><h2>Sistem SDOF</h2><p>Respons bebas atau akibat gaya harmonik dihitung dengan integrasi Newmark-β rata-rata percepatan.</p></div></div></div>
+            <div class="dynamic-grid">
+              <div class="dynamic-card dynamic-form">
+                <div class="dynamic-input-grid">
+                  <div><label for="sdofMass">Massa m (kg)</label><input class="control" id="sdofMass" type="number" min="0.001" step="100" value="10000"></div>
+                  <div><label for="sdofStiffness">Kekakuan k (kN/m)</label><input class="control" id="sdofStiffness" type="number" min="0.001" step="100" value="20000"></div>
+                  <div><label for="sdofDamping">Redaman ζ (%)</label><input class="control" id="sdofDamping" type="number" min="0" max="100" step="0.5" value="5"></div>
+                  <div><label for="sdofLoadType">Jenis respons</label><select class="control" id="sdofLoadType"><option value="free">Getaran bebas dari simpangan awal</option><option value="harmonic">Gaya harmonik</option></select></div>
+                  <div><label for="sdofInitialDisplacement">Simpangan awal u₀ (mm)</label><input class="control" id="sdofInitialDisplacement" type="number" step="1" value="10"></div>
+                  <div><label for="sdofInitialVelocity">Kecepatan awal v₀ (mm/s)</label><input class="control" id="sdofInitialVelocity" type="number" step="1" value="0"></div>
+                  <div class="sdof-harmonic-field"><label for="sdofForce">Amplitudo gaya F₀ (kN)</label><input class="control" id="sdofForce" type="number" step="1" value="10"></div>
+                  <div class="sdof-harmonic-field"><label for="sdofForceFrequency">Frekuensi gaya (Hz)</label><input class="control" id="sdofForceFrequency" type="number" min="0.001" step="0.1" value="1"></div>
+                  <div><label for="sdofDuration">Durasi (s)</label><input class="control" id="sdofDuration" type="number" min="0.1" step="1" value="10"></div>
+                  <div><label for="sdofTimeStep">Interval waktu Δt (s)</label><input class="control" id="sdofTimeStep" type="number" min="0.0001" step="0.005" value="0.02"></div>
+                </div>
+                <p class="dynamic-hint">Pilih Δt yang cukup kecil dibanding periode alami agar kurva respons terbaca dengan baik.</p>
+                <button class="btn btn-primary full-btn" id="sdofAnalyze" type="button">Hitung respons SDOF</button>
+                <p class="dynamic-status" id="sdofStatus" role="status" aria-live="polite"></p>
+              </div>
+              <div class="dynamic-card dynamic-output">
+                <div class="dynamic-result-grid" id="sdofSummary"><div><span>Periode alami</span><strong>—</strong></div><div><span>Frekuensi alami</span><strong>—</strong></div><div><span>Perpindahan maksimum</span><strong>—</strong></div><div><span>Redaman kritis</span><strong>—</strong></div></div>
+                <div class="dynamic-chart-box"><h3>Riwayat perpindahan</h3><canvas id="sdofChart" height="260" aria-label="Grafik perpindahan SDOF terhadap waktu"></canvas></div>
+              </div>
+            </div>
+          </section>
+          <section class="dynamic-panel" id="dynamic-mdof" role="tabpanel" hidden>
+            <div class="dynamic-heading"><div><span class="dynamic-code">nD</span><div><h2>Bangunan geser MDOF</h2><p>Setiap lantai memiliki satu DOF horizontal. Kekakuan tingkat dimasukkan sebagai kekakuan lateral efektif antar lantai.</p></div></div></div>
+            <div class="dynamic-mdof-grid">
+              <div class="dynamic-card dynamic-form">
+                <div class="mdof-toolbar"><h3>Data massa dan kekakuan tingkat</h3><div><button class="btn btn-secondary" type="button" id="mdofLoadExample">Muat contoh pada gambar</button><button class="btn btn-secondary" type="button" id="mdofAddFloor">Tambah lantai</button></div></div>
+                <p class="dynamic-hint">Urutkan baris dari lantai terbawah ke atap. Kekakuan tingkat kᵢ menghubungkan lantai i dengan lantai di bawahnya (lantai 1 dengan dasar).</p>
+                <div class="dynamic-table-wrap"><table class="dynamic-table"><thead><tr><th>Lantai</th><th>Massa (ton)</th><th>k tingkat (kN/m)</th><th>Tinggi (m)</th><th></th></tr></thead><tbody id="mdofFloors"></tbody></table></div>
+                <div class="dynamic-input-grid spectrum-input-grid">
+                  <div><label for="mdofDamping">Redaman modal ζ (%)</label><input class="control" id="mdofDamping" type="number" min="0" max="30" step="0.5" value="5"></div>
+                  <div><label for="mdofSds">SDS (g)</label><input class="control" id="mdofSds" type="number" min="0" step="0.01" value="0.75"></div>
+                  <div><label for="mdofSd1">SD1 (g)</label><input class="control" id="mdofSd1" type="number" min="0" step="0.01" value="0.45"></div>
+                  <div><label for="mdofTL">TL (s)</label><input class="control" id="mdofTL" type="number" min="0.01" step="0.1" value="6"></div>
+                  <div><label for="mdofCombination">Kombinasi mode</label><select class="control" id="mdofCombination"><option value="cqc">CQC</option><option value="srss">SRSS</option></select></div>
+                </div>
+                <p class="dynamic-hint">Nilai SDS dan SD1 di atas hanya angka contoh. Ganti dengan parameter spektrum desain yang sesuai lokasi dan dasar perencanaan.</p>
+                <div class="dynamic-actions"><button class="btn btn-primary" id="mdofAnalyze" type="button">Analisis modal</button><button class="btn btn-secondary" id="mdofSpectrum" type="button">Hitung respons spektrum</button></div>
+                <p class="dynamic-status" id="mdofStatus" role="status" aria-live="polite"></p>
+              </div>
+              <div class="dynamic-card sample-card">
+                <div class="sample-heading"><span class="eyebrow">Contoh soal MDOF · 2 DOF</span><button class="btn btn-primary" id="mdofApplyExample" type="button">Pakai contoh &amp; hitung</button></div>
+                <svg class="sample-frame" viewBox="0 0 640 360" role="img" aria-label="Model portal dua lantai dengan massa 30 ton dan 10 ton, tinggi 4 meter dan 3,6 meter">
+                  <defs><pattern id="sampleGround" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="8" stroke="#8da39b" stroke-width="2"/></pattern></defs>
+                  <line x1="115" y1="303" x2="510" y2="303" stroke="#204d3f" stroke-width="3"/>
+                  <rect x="88" y="307" width="55" height="12" fill="url(#sampleGround)"/><rect x="278" y="307" width="55" height="12" fill="url(#sampleGround)"/><rect x="468" y="307" width="55" height="12" fill="url(#sampleGround)"/>
+                  <line x1="115" y1="303" x2="115" y2="170" stroke="#124c3b" stroke-width="9"/><line x1="305" y1="303" x2="305" y2="170" stroke="#124c3b" stroke-width="8"/><line x1="495" y1="303" x2="495" y2="170" stroke="#124c3b" stroke-width="9"/>
+                  <line x1="115" y1="170" x2="115" y2="50" stroke="#188362" stroke-width="7"/><line x1="305" y1="170" x2="305" y2="50" stroke="#188362" stroke-width="7"/>
+                  <line x1="115" y1="170" x2="495" y2="170" stroke="#263b34" stroke-width="12"/><line x1="115" y1="50" x2="305" y2="50" stroke="#263b34" stroke-width="12"/>
+                  <rect x="115" y="36" width="190" height="14" fill="#d8ddd9"/><rect x="115" y="156" width="380" height="14" fill="#d8ddd9"/>
+                  <text x="205" y="28" text-anchor="middle" class="sample-label">m₂ = 10 ton</text><text x="305" y="148" text-anchor="middle" class="sample-label">m₁ = 30 ton</text>
+                  <text x="170" y="111" class="sample-note">Kolom 30×30 cm</text><text x="127" y="230" class="sample-note">50×50</text><text x="312" y="230" class="sample-note">40×40</text><text x="422" y="230" class="sample-note">50×50 cm</text>
+                  <line x1="65" y1="170" x2="65" y2="303" stroke="#ba5149" stroke-width="2"/><line x1="58" y1="170" x2="72" y2="170" stroke="#ba5149" stroke-width="2"/><line x1="58" y1="303" x2="72" y2="303" stroke="#ba5149" stroke-width="2"/><text x="35" y="242" class="sample-dimension">4.0 m</text>
+                  <line x1="65" y1="50" x2="65" y2="170" stroke="#ba5149" stroke-width="2"/><line x1="58" y1="50" x2="72" y2="50" stroke="#ba5149" stroke-width="2"/><text x="35" y="116" class="sample-dimension">3.6 m</text>
+                  <path d="M282 303 L305 278 L328 303 Z" fill="#36433e"/><text x="353" y="329" class="sample-small">Tumpuan tengah diasumsikan sendi</text>
+                </svg>
+                <p class="sample-problem"><strong>Soal:</strong> Portal beton bertulang memiliki f'c = 30 MPa dan E = 4700√f'c. Balok lantai dianggap sangat kaku dan massa kolom diabaikan. Tentukan frekuensi alami dan mode shape.</p>
+                <details class="sample-assumptions"><summary>Asumsi model dan kekakuan kolom</summary><p>Lantai dimodelkan sebagai diafragma kaku dengan translasi horizontal. Kekakuan kolom fixed-fixed memakai 12EI/L³; kolom tengah lantai bawah memakai 3EI/L³ karena tumpuan dasarnya digambarkan sendi. Kolom kanan/kiri bawah dan kolom lantai atas diasumsikan fixed-fixed. Rotasi lantai dan interaksi aksial portal tidak dimodelkan.</p><p id="mdofExampleStiffness">Tekan “Pakai contoh &amp; hitung” untuk menghitung E, momen inersia, serta k tingkat dari dimensi pada gambar.</p></details>
+              </div>
+            </div>
+            <div class="dynamic-card mdof-results" id="mdofResults" aria-live="polite"><h3>Hasil analisis MDOF</h3><p>Tekan Analisis modal atau muat contoh untuk melihat frekuensi alami dan mode shape.</p></div>
+            <p class="dynamic-reference">Respons spektrum adalah analisis elastis linier. Periksa parameter SDS, SD1, TL, redaman, asumsi massa, dan kekakuan sebelum membandingkan hasil dengan perangkat lunak struktur.</p>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><a class="footer-brand" href="../index.html"><img src="../assets/images/logo-hms.png" alt="Logo HMS"><span>SIPIL CARE</span></a><p>Platform Digital Akademik Mahasiswa Teknik Sipil UNJANI untuk akses referensi dan perangkat belajar.</p></div><div><h3>Navigasi</h3><a href="../pages/resources.html">Resources</a><a href="../pages/videos.html">Videos</a><a href="../pages/tools.html">Tools</a><a href="../pages/about.html">About</a></div><div><h3>Tools struktur</h3><a href="diagram-struktur.html">Structural Analyzer 1D</a><a href="diagram-portal.html">Portal Frame Analyzer 2.0</a><a href="analisis-dinamik.html">Analisis Dinamik SDOF &amp; MDOF</a><a href="preliminary-design.html">Preliminary Design</a></div><div><h3>HMS Unjani</h3><p>Kampus UNJANI<br>Academic Resource Platform<br>2026</p></div></div><div class="footer-bottom"><span>© 2026 PENDPROF HMS - HMS UNJANI</span><span>Built for civil engineering students.</span></div></footer>
+    <script src="../js/navbar.js?v=36"></script>
+    <script src="../js/dynamic-analysis.js?v=1"></script>
+  </body>
+</html>
