@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-title" content="SIPIL CARE">
     <link rel="stylesheet" href="../css/style.css?v=29">
     <link rel="stylesheet" href="../css/navbar.css?v=37">
-    <link rel="stylesheet" href="../css/tools.css?v=16">
+    <link rel="stylesheet" href="../css/tools.css?v=17">
     <link rel="stylesheet" href="../css/unmerge-pdf.css?v=5">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,8 +31,8 @@
     <main>
       <section class="page-head tools-hero">
         <div class="container tools-hero-grid">
-          <div><span class="eyebrow">Academic tools</span><h1>Toolkit praktis untuk tugas Teknik Sipil</h1><p class="lead">Kalkulator konversi, KML/KMZ to CSV Civil 3D, response spectrum ETABS, PDF tools termasuk unmerge PDF, Structural Analyzer, Preliminary Design, dan kalkulator tulangan balok.</p></div>
-          <div class="tools-hero-panel"><span>12</span><strong>alat akademik</strong><p>Converter lengkap, geospasial, response spectrum, PDF tools, analyzer struktur, preliminary design, dan tulangan balok.</p></div>
+          <div><span class="eyebrow">Academic tools</span><h1>Toolkit praktis untuk tugas Teknik Sipil</h1><p class="lead">Kalkulator konversi, KML/KMZ to CSV Civil 3D, response spectrum ETABS, PDF tools termasuk unmerge PDF, Scribd Link beta, Structural Analyzer, Preliminary Design, dan kalkulator tulangan balok.</p></div>
+          <div class="tools-hero-panel"><span>13</span><strong>alat akademik</strong><p>Converter lengkap, geospasial, response spectrum, PDF tools, Scribd Link beta, analyzer struktur, preliminary design, dan tulangan balok.</p></div>
         </div>
       </section>
       <section class="section">
@@ -65,6 +65,7 @@
             <button class="tool-tab" type="button" data-tool-tab="unmerge">Unmerge PDF</button>
             <button class="tool-tab" type="button" data-tool-tab="image">PDF to Image</button>
             <button class="tool-tab" type="button" data-tool-tab="jpgpdf">JPG to PDF</button>
+            <button class="tool-tab" type="button" data-tool-tab="scribd">Scribd Link (Beta)</button>
           </div>
           <div class="mobile-tool-picker">
             <label for="mobileToolSelect">Pilih tools</label>
@@ -77,6 +78,7 @@
               <option value="unmerge">Unmerge PDF</option>
               <option value="image">PDF to Image</option>
               <option value="jpgpdf">JPG to PDF</option>
+              <option value="scribd">Scribd Link (Beta)</option>
             </select>
           </div>
           <section class="tool-panel active" id="tool-converter">
@@ -211,6 +213,30 @@
               <div class="tool-note"><h3>Cara kerja</h3><p>Setiap gambar menjadi satu halaman PDF. File diproses langsung di browser, jadi gambar tidak diupload ke server.</p><p class="small-text">Untuk hasil rapi, gunakan gambar dengan resolusi cukup besar dan nama file berurutan.</p></div>
             </div>
           </section>
+          <section class="tool-panel" id="tool-scribd">
+            <div class="tool-header"><div><span class="tool-code">SD</span><h2>Scribd Link (Beta)</h2></div><p>Tempel link Scribd untuk membuka dokumen dan melanjutkan unduhan melalui fitur resmi Scribd jika tersedia.</p></div>
+            <div class="tool-layout scribd-tool-layout">
+              <div class="card tool-card">
+                <label for="scribdUrl">Link dokumen Scribd</label>
+                <input class="control" id="scribdUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://www.scribd.com/document/..." aria-describedby="scribdUrlHelp scribdStatus">
+                <p class="small-text" id="scribdUrlHelp">Salin link dokumen dari Scribd, lalu tempel di sini. Link hanya dipakai untuk membuka halaman Scribd.</p>
+                <div class="action-row scribd-actions">
+                  <button class="btn btn-secondary full-btn" type="button" id="scribdPasteBtn">Tempel link</button>
+                  <button class="btn btn-primary full-btn" type="button" id="scribdOpenBtn">Buka di Scribd</button>
+                </div>
+                <p class="scribd-status" id="scribdStatus" role="status" aria-live="polite">Belum ada link yang diproses.</p>
+              </div>
+              <aside class="tool-note scribd-note">
+                <h3>Cara mengunduh</h3>
+                <ol>
+                  <li>Buka dokumen di Scribd menggunakan tombol di atas.</li>
+                  <li>Jika Scribd menyediakan tombol <strong>Download</strong>, ikuti petunjuk di halaman tersebut.</li>
+                  <li>Masuk atau berlangganan jika Scribd meminta akses akun.</li>
+                </ol>
+                <p class="small-text">Ketersediaan unduhan ditentukan oleh pemilik dokumen dan Scribd. SIPIL CARE tidak mengambil atau menyimpan isi dokumen.</p>
+              </aside>
+            </div>
+          </section>
         </div>
       </section>
     </main>
@@ -229,7 +255,8 @@
     <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script src="../js/navbar.js?v=36"></script>
-    <script src="../js/tools.js?v=22"></script>
+    <script src="../js/tools.js?v=23"></script>
+    <script src="../js/scribd-beta.js?v=1"></script>
     <script src="../js/pdf-merge-drop.js?v=1"></script>
     <script src="../js/unmerge-pdf.js?v=4"></script>
       <script src="../js/pwa.js?v=2"></script>

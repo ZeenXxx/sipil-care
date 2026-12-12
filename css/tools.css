@@ -239,6 +239,20 @@ html.dark .pdf-image-item {
   box-shadow: 0 12px 30px rgba(0, 0, 0, .16);
 }
 
+.scribd-tool-layout { align-items: start; }
+.scribd-actions { margin-top: 8px; }
+.scribd-status { min-height: 1.5em; margin: 14px 0 0; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.scribd-status[data-state="error"] { color: #b42318; }
+.scribd-status[data-state="success"] { color: var(--primary); }
+.scribd-note ol { margin: 0 0 14px; padding-left: 22px; color: var(--ink); line-height: 1.7; }
+.scribd-note li + li { margin-top: 7px; }
+html.dark .scribd-note ol { color: var(--ink); }
+html.dark .scribd-status[data-state="error"] { color: #ff8b82; }
+
+@media (max-width: 520px) {
+  .scribd-actions { grid-template-columns: 1fr; }
+}
+
 html.dark .tool-card .inline-check,
 html.dark .file-control,
 html.dark .file-list,
